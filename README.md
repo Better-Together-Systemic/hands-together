@@ -1,55 +1,54 @@
 # Hands Together
 
-Dois serviços independentes, cada um com seu projeto na Vercel:
+Página de vendas e produto digital, em um único projeto da Vercel.
 
-| Serviço | O que é | Acesso |
+| Endereço | O que é | Acesso |
 | --- | --- | --- |
-| `apps/convite` | Página de vendas | Público |
-| `apps/material` | Produto vendido (mapa 2027) | Só para quem pagou |
+| `/` | Convite (página de vendas) | Público |
+| `/entrar` | Entrada com código | Público |
+| `/materiais` | Botão do produto, botão do WhatsApp e código pessoal | Só para quem pagou |
+| `/produto` | O produto (mapa 2027) | Só para quem pagou |
 
 ```
-apps/
-  convite/
-    src/            o que vai ao ar: index.html, estilos/, scripts/, assets/
-    vercel.json     configuração e cabeçalhos de segurança
-  material/
-    src/            index.html (produto), entrar.html (pede o código), estilos/, scripts/, assets/
-    api/confirmar.js  recebe a pessoa do Stripe e confere o pagamento
-    api/materiais.js  página Materiais: botão do produto, botão do WhatsApp e código pessoal
-    api/entrar.js     entrada com código
-    lib/              regras de acesso, consulta ao Stripe e modelo de página
-    middleware.js   barra quem não tem sessão, antes de entregar qualquer arquivo
-    testes/
-    vercel.json
-docs/seguranca.md   o que está protegido e os limites
-scripts/            servidor local e gerador de códigos
+src/                  o que vai ao ar
+  index.html          convite
+  entrar.html         entrada com código
+  produto.html        produto
+  estilos/            um arquivo por página, mais fontes.css
+  scripts/comum/      moeda e fogos, usados no convite e no produto
+  scripts/convite/
+  scripts/produto/    só entregue a quem pagou
+  assets/             fontes e imagens (públicas)
+api/                  serviços, cada um publicado como função independente
+  confirmar.js        recebe a pessoa do Stripe e confere o pagamento
+  entrar.js           confere o código
+  materiais.js        página Materiais
+lib/                  regras de acesso, consulta ao Stripe e modelo de página
+middleware.js         barra quem não pagou, antes de entregar qualquer arquivo
+testes/
+docs/seguranca.md     o que está protegido e os limites
+scripts/              servidor local e gerador de códigos
 ```
 
-Os serviços não compartilham código, para que um possa ser publicado sem afetar o outro. Por isso `moeda.js`, `fogos.js`, `util.js`, `fontes.css` e as fontes existem nos dois: ao mudar um, copie para o outro.
+Imagens em `src/assets/` são públicas. Não coloque ali nada que faça parte do produto.
 
 ## Rodar no computador
 
 Precisa do Node 22 ou mais novo.
 
 ```bash
-npm install --prefix apps/material
-npm run codigo                 # copie as duas linhas para apps/material/.env.local
-npm run dev:convite            # http://localhost:3000
-npm run dev:material           # http://localhost:3001 (use o Chrome)
+npm install
+npm run codigo        # copie as duas linhas para um arquivo .env.local
+npm run dev           # http://localhost:3000 (use o Chrome)
 npm test
 ```
 
 ## Publicar na Vercel
 
-1. Suba para um repositório **privado** no GitHub: ele contém o produto e o link do grupo.
-2. Na Vercel, importe o repositório **duas vezes**, um projeto para cada serviço:
-
-| Projeto | Root Directory | Variáveis de ambiente |
-| --- | --- | --- |
-| convite | `apps/convite` | nenhuma |
-| material | `apps/material` | `SEGREDO_SESSAO` e `STRIPE_CHAVE` |
-
-O resto já está em cada `vercel.json`. Sem as variáveis, ninguém entra no material. Depois de mudar uma variável, faça um novo deploy.
+1. O repositório do GitHub deve ser **privado**: ele contém o produto e o link do grupo.
+2. No projeto da Vercel, deixe **Root Directory vazio**. O resto já está em `vercel.json`.
+3. Em **Environment Variables**, cadastre `SEGREDO_SESSAO` e `STRIPE_CHAVE`. Sem elas, só o convite funciona.
+4. Depois de mudar uma variável, faça um novo deploy.
 
 ## Ligar o Stripe
 
@@ -57,7 +56,7 @@ O resto já está em cada `vercel.json`. Sem as variáveis, ninguém entra no ma
 2. **Link de resposta:** edite o link de pagamento, abra **After the payment** ("Após o pagamento"), escolha redirecionar para o seu site e cole, trocando só o domínio:
 
 ```
-https://DOMINIO-DO-MATERIAL/api/confirmar?session_id={CHECKOUT_SESSION_ID}
+https://SEU-DOMINIO/api/confirmar?session_id={CHECKOUT_SESSION_ID}
 ```
 
 Mantenha `{CHECKOUT_SESSION_ID}` exatamente assim: o Stripe troca pelo número da compra.
@@ -66,8 +65,8 @@ Se faltar permissão na chave, quem pagou verá "A confirmação está fora do a
 
 ## Tarefas comuns
 
-- **Trocar o link de pagamento:** mude em `apps/convite/src/index.html` (`id="pagar"`) e em `apps/material/lib/stripe.js` (`LINK_PADRAO`). Os dois precisam ser iguais.
-- **Trocar o link do grupo:** `GRUPO` em `apps/material/api/materiais.js`.
+- **Trocar o link de pagamento:** mude em `src/index.html` (`id="pagar"`) e em `lib/stripe.js` (`LINK_PADRAO`). Os dois precisam ser iguais.
+- **Trocar o link do grupo:** `GRUPO` em `api/materiais.js`.
 - **Dar acesso a um convidado:** gere um código com `npm run codigo` e acrescente em `CODIGOS_ACESSO`. Vale também para cupom de 100%, que não conta como pagamento.
 - **Cancelar um acesso (reembolso, por exemplo):** coloque o código da pessoa ou o número da compra (`cs_...`) em `CODIGOS_BLOQUEADOS`.
 - **Não troque o `SEGREDO_SESSAO`:** isso desconecta todo mundo e invalida os códigos pessoais já entregues.

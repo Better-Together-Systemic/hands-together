@@ -1,6 +1,6 @@
 /* Monta na página os quatro quadros de campos.js. */
 import { CAMPOS } from './campos.js';
-import { el } from './util.js';
+import { el } from '../comum/util.js';
 
 const cria = (tag, props = {}, ...filhos) => {
   const n = Object.assign(document.createElement(tag), props);

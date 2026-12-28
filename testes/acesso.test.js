@@ -10,7 +10,9 @@ const pede = (caminho, cookie) =>
   middleware(new Request('https://m.test' + caminho, { headers: cookie ? { cookie } : {} }));
 const passou = (r) => r.headers.has('x-middleware-next');
 const envia = (corpo, headers = {}) =>
-  POST(new Request('https://m.test/api/entrar', { method: 'POST', body: corpo, headers: { host: 'm.test', ...headers } }));
+  POST(
+    new Request('https://m.test/api/entrar', { method: 'POST', body: corpo, headers: { host: 'm.test', ...headers } }),
+  );
 
 beforeEach(() => {
   process.env.CODIGOS_ACESSO = `${CODIGO}, 2222-3333-4444-5555`;
@@ -22,7 +24,8 @@ test('código certo abre a sessão, com ou sem hífens e minúsculas', () => {
 });
 
 test('código errado ou vazio não abre', () => {
-  for (const c of ['', 'ABCD', 'ABCD-EFGH-JKMN-PQRT', `${CODIGO},2222-3333-4444-5555`]) assert.equal(abreSessao(c), null);
+  for (const c of ['', 'ABCD', 'ABCD-EFGH-JKMN-PQRT', `${CODIGO},2222-3333-4444-5555`])
+    assert.equal(abreSessao(c), null);
 });
 
 test('cookie é seguro', () => {
@@ -49,11 +52,40 @@ test('sem configuração, ou com valores fracos, tudo fica fechado', () => {
   assert.equal(sessaoValida(c), false);
 });
 
-test('middleware fecha o material e libera só a entrada', () => {
-  const fechados = ['/', '/materiais', '/api/materiais', '/index.html', '/scripts/campos.js', '/estilos/material.css', '/assets/imagens/moeda-2027.webp'];
-  const truques = ['/entrar/', '/ENTRAR', '//', '/entrar/../index.html', '/%69ndex.html', '/assets/fontes/../../index.html'];
+test('middleware fecha o material e libera só o convite e a entrada', () => {
+  const fechados = [
+    '/produto',
+    '/produto.html',
+    '/materiais',
+    '/api/materiais',
+    '/scripts/produto/campos.js',
+    '/estilos/produto.css',
+  ];
+  const truques = [
+    '/entrar/',
+    '/ENTRAR',
+    '//',
+    '/produto/',
+    '/PRODUTO',
+    '/entrar/../produto',
+    '/%70roduto',
+    '/assets/fontes/../../produto',
+    '/assets/fontes/%2e%2e/produto.html',
+    '/scripts/comum/../produto/campos.js',
+    '/scripts/comum/..%2fproduto%2fcampos.js',
+  ];
   for (const p of [...fechados, ...truques]) assert.equal(passou(pede(p)), false, p);
-  for (const p of ['/entrar', '/api/entrar', '/api/confirmar', '/estilos/entrar.css', '/assets/fontes/mulish-500.woff2'])
+  for (const p of [
+    '/',
+    '/entrar',
+    '/api/entrar',
+    '/api/confirmar',
+    '/estilos/convite.css',
+    '/scripts/comum/moeda.js',
+    '/scripts/convite/principal.js',
+    '/assets/imagens/moeda-2027.webp',
+    '/assets/fontes/mulish-500.woff2',
+  ])
     assert.ok(passou(pede(p)), p);
   const c = cookieDe(abreSessao(CODIGO));
   for (const p of fechados) assert.ok(passou(pede(p, c)), p);

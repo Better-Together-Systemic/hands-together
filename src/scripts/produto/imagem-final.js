@@ -1,7 +1,7 @@
 /* Desenha o mapa preenchido em uma imagem; a altura cresce com o conteúdo. */
 import { CAMPOS } from './campos.js';
 import { proporcao } from './fotos.js';
-import { el } from './util.js';
+import { el } from '../comum/util.js';
 
 const quebraLinhas = (x, texto, largura) => {
   const linhas = [];

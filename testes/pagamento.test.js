@@ -12,7 +12,8 @@ const PAGA = {
   payment_intent: { latest_charge: { refunded: false, disputed: false } },
 };
 const stripe = (corpo, status = 200) => mock.method(globalThis, 'fetch', async () => Response.json(corpo, { status }));
-const abre = (id = COMPRA) => confirmar(new Request('https://m.test/api/confirmar?session_id=' + encodeURIComponent(id)));
+const abre = (id = COMPRA) =>
+  confirmar(new Request('https://m.test/api/confirmar?session_id=' + encodeURIComponent(id)));
 const cookieDe = (r) => r.headers.get('set-cookie').split(';')[0];
 const recusou = (r, destino = '/entrar#pagamento') => {
   assert.equal(r.headers.get('location'), destino);
@@ -35,7 +36,7 @@ test('compra paga abre Materiais, com os dois botões e um código que funciona'
   assert.equal(r.headers.get('location'), '/materiais');
   assert.equal(f.mock.calls[0].arguments[0].origin, 'https://api.stripe.com');
   const html = await materiais(new Request('https://m.test/materiais', { headers: { cookie: cookieDe(r) } })).text();
-  assert.ok(html.includes('href="/"') && html.includes('chat.whatsapp.com'));
+  assert.ok(html.includes('href="/produto"') && html.includes('chat.whatsapp.com'));
   const codigo = html.match(/<strong>([A-Z0-9-]+)</)[1];
   assert.ok(sessaoValida(abreSessao(codigo).split(';')[0]));
   assert.equal(abreSessao(codigo.slice(0, -1) + (codigo.endsWith('A') ? 'B' : 'A')), null);
@@ -66,7 +67,8 @@ test('recusa compra não concluída, de outro produto, devolvida, contestada ou 
 
 test('identificador inventado nem chega ao Stripe', async () => {
   const f = stripe(PAGA);
-  for (const id of ['', 'cs_live_', '../customers', 'cs_live_abc/../../x1234567', '{CHECKOUT_SESSION_ID}']) recusou(await abre(id));
+  for (const id of ['', 'cs_live_', '../customers', 'cs_live_abc/../../x1234567', '{CHECKOUT_SESSION_ID}'])
+    recusou(await abre(id));
   assert.equal(f.mock.callCount(), 0);
 });
 

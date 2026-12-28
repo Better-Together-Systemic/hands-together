@@ -5,12 +5,8 @@ import http from 'node:http';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const [app, porta = '3000'] = process.argv.slice(2);
-const raiz = path.resolve(import.meta.dirname, '../apps', app ?? '');
-if (!app || !existsSync(path.join(raiz, 'vercel.json'))) {
-  console.error('Uso: node scripts/dev.js <convite|material> [porta]');
-  process.exit(1);
-}
+const porta = process.argv[2] ?? '3000';
+const raiz = path.resolve(import.meta.dirname, '..');
 const envLocal = path.join(raiz, '.env.local');
 if (existsSync(envLocal)) process.loadEnvFile(envLocal);
 
@@ -85,4 +81,4 @@ http
       res.writeHead(500).end('Erro');
     }
   })
-  .listen(Number(porta), '127.0.0.1', () => console.log(`${app}: http://localhost:${porta}`));
+  .listen(Number(porta), '127.0.0.1', () => console.log(`http://localhost:${porta}`));

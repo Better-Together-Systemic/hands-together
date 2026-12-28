@@ -3,10 +3,15 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
   "scripts": {
-    "dev:convite": "node scripts/dev.js convite 3000",
-    "dev:material": "node scripts/dev.js material 3001",
+    "dev": "node scripts/dev.js",
     "codigo": "node scripts/gera-codigo.js",
-    "test": "npm test --prefix apps/material"
+    "test": "node --test testes/*.test.js"
+  },
+  "dependencies": {
+    "@vercel/functions": "^4.0.8"
   }
 }

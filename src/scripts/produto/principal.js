@@ -1,11 +1,11 @@
 import { apagaTudo, carregaFotos, carregaTextos, salvaFotos, salvaTextos } from './armazenamento.js';
 import { CAMPOS, MAX_FOTOS } from './campos.js';
-import { iniciaFogos } from './fogos.js';
+import { iniciaFogos } from '../comum/fogos.js';
 import { abreImagem, ehFoto, proporcao, reduzFoto } from './fotos.js';
 import { desenhaImagem } from './imagem-final.js';
-import { iniciaMoeda } from './moeda.js';
+import { iniciaMoeda } from '../comum/moeda.js';
 import { montaQuadros } from './quadros.js';
-import { el } from './util.js';
+import { el } from '../comum/util.js';
 
 const IDS = CAMPOS.map((c) => c.id);
 const fotos = Object.fromEntries(IDS.map((id) => [id, []]));

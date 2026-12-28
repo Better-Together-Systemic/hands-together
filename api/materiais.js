@@ -11,7 +11,7 @@ export function GET(request) {
   return pagina(
     'Materiais',
     `<p>O seu lugar está reservado. Comece por aqui:</p>
-<a class="botao" href="/">Abrir o meu 2027</a>
+<a class="botao" href="/produto">Abrir o meu 2027</a>
 <a class="botao claro" href="${GRUPO}" target="_blank" rel="noopener noreferrer">Entrar no grupo de WhatsApp</a>
 <div class="codigo"><p>Guarde o seu código. Ele abre os materiais em outro aparelho. É pessoal, não compartilhe.</p>
 <strong>${formataCodigo(codigo)}</strong></div>`,

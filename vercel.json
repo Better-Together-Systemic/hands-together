@@ -44,7 +44,12 @@
         {
           "key": "Cross-Origin-Resource-Policy",
           "value": "same-origin"
-        },
+        }
+      ]
+    },
+    {
+      "source": "/(produto|materiais|entrar|estilos/produto.css|scripts/produto/.*)",
+      "headers": [
         {
           "key": "X-Robots-Tag",
           "value": "noindex, nofollow"

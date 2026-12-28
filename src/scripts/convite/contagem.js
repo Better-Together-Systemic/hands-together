@@ -1,5 +1,5 @@
 /* Contagem regressiva até a virada, no fuso de quem visita. */
-import { el } from './util.js';
+import { el } from '../comum/util.js';
 
 const ALVO = new Date(2027, 0, 1).getTime();
 
