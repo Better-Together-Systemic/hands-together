@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Entrar</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="stylesheet" href="/estilos/fontes.css">
+<link rel="stylesheet" href="/estilos/entrar.css">
+</head>
+<body>
+<main>
+<h1>Que bom ter você aqui!</h1>
+<p>Digite o seu código de acesso. Ele aparece na página Materiais, logo depois do pagamento.</p>
+<p class="erro" id="pagamento" role="alert">Não conseguimos confirmar o seu pagamento. Se você já pagou, abra de novo o link que apareceu depois da compra.</p>
+<p class="erro" id="indisponivel" role="alert">A confirmação está fora do ar neste momento. O seu pagamento não foi perdido. Tente de novo em alguns minutos.</p>
+<form method="post" action="/api/entrar">
+<label for="codigo">Código de acesso</label>
+<input id="codigo" name="codigo" type="text" required maxlength="64" autocomplete="off" autocapitalize="characters" spellcheck="false">
+<p class="erro" id="erro" role="alert">Este código não funcionou. Confira e tente de novo.</p>
+<button type="submit">Entrar</button>
+</form>
+</main>
+</body>
+</html>

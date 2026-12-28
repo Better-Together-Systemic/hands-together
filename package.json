@@ -1,0 +1,12 @@
+{
+  "name": "hands-together",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev:convite": "node scripts/dev.js convite 3000",
+    "dev:material": "node scripts/dev.js material 3001",
+    "codigo": "node scripts/gera-codigo.js",
+    "test": "npm test --prefix apps/material"
+  }
+}
