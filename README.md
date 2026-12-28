@@ -17,6 +17,7 @@ src/                  o que vai ao ar
   estilos/            um arquivo por página, mais fontes.css
   scripts/comum/      moeda e fogos, usados no convite e no produto
   scripts/convite/
+  scripts/materiais/  botão de copiar o código
   scripts/produto/    só entregue a quem pagou
   assets/             fontes e imagens (públicas)
 api/                  serviços, cada um publicado como função independente

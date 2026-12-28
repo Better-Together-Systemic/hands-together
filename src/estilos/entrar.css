@@ -97,3 +97,14 @@ button,
   text-align: center;
   user-select: all;
 }
+.codigo button {
+  margin-top: 14px;
+}
+/* lido em voz alta por leitores de tela, invisível na página */
+.so-leitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}

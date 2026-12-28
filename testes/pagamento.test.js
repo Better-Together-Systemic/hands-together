@@ -37,7 +37,7 @@ test('compra paga abre Materiais, com os dois botões e um código que funciona'
   assert.equal(f.mock.calls[0].arguments[0].origin, 'https://api.stripe.com');
   const html = await materiais(new Request('https://m.test/materiais', { headers: { cookie: cookieDe(r) } })).text();
   assert.ok(html.includes('href="/produto"') && html.includes('chat.whatsapp.com'));
-  const codigo = html.match(/<strong>([A-Z0-9-]+)</)[1];
+  const codigo = html.match(/<strong id="codigo">([A-Z0-9-]+)</)[1];
   assert.ok(sessaoValida(abreSessao(codigo).split(';')[0]));
   assert.equal(abreSessao(codigo.slice(0, -1) + (codigo.endsWith('A') ? 'B' : 'A')), null);
 });
