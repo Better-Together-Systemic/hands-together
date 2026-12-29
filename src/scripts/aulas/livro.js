@@ -1,7 +1,7 @@
 /* Livro que folheia: arrastar, tocar no canto, botões, setas do teclado, trilho e tela cheia. */
 import { calmo, el } from '../comum/util.js';
 import { PageFlip } from './page-flip.js';
-import { tocaPagina } from './som.js';
+import { ligaBotaoDeSom, tocaPagina } from './som.js';
 
 const LARGURA = 1600;
 const ALTURA = 900;
@@ -9,9 +9,30 @@ const ALTURA = 900;
 const ANTES = 2;
 const DEPOIS = 4;
 
-export function montaLivro(paginas) {
-  const leitor = el('leitor');
-  const trilho = el('trilho');
+/* Com mais de um livro na página, as setas do teclado viram o que está em tela cheia ou o mais visível. */
+const leitores = [];
+const visivel = (leitor) => {
+  const { top, bottom } = leitor.getBoundingClientRect();
+  return Math.min(bottom, innerHeight) - Math.max(top, 0);
+};
+const emUso = () => {
+  const cheio = leitores.find((l) => l.classList.contains('ampliado'));
+  if (cheio) return cheio;
+  const maior = leitores.reduce((a, b) => (visivel(b) > visivel(a) ? b : a));
+  return visivel(maior) > 0 ? maior : null;
+};
+
+export function montaLivro(leitor, paginas) {
+  leitor.append(el('leitor').content.cloneNode(true));
+  leitores.push(leitor);
+  const acha = (classe) => leitor.querySelector(`.${classe}`);
+  const palco = acha('livro');
+  const trilho = acha('trilho');
+  const numero = acha('numero');
+  const anterior = acha('anterior');
+  const proxima = acha('proxima');
+  const cheia = acha('cheia');
+  ligaBotaoDeSom(acha('som'));
   const total = paginas.length;
   let atual = 0;
 
@@ -33,7 +54,7 @@ export function montaLivro(paginas) {
   carrega(0);
 
   const base = document.createElement('div');
-  el('livro').append(base);
+  palco.append(base);
   const livro = new PageFlip(base, {
     width: LARGURA,
     height: ALTURA,
@@ -55,10 +76,10 @@ export function montaLivro(paginas) {
   const atualiza = () => {
     atual = livro.getCurrentPageIndex();
     carrega(atual);
-    el('conta').textContent = `${atual + 1} de ${total}`;
+    numero.textContent = `${atual + 1} de ${total}`;
     trilho.value = atual + 1;
-    el('anterior').disabled = atual === 0;
-    el('proxima').disabled = atual === total - 1;
+    anterior.disabled = atual === 0;
+    proxima.disabled = atual === total - 1;
   };
   trilho.max = total;
   atualiza();
@@ -74,19 +95,20 @@ export function montaLivro(paginas) {
     } else if (passo > 0) livro.flipNext();
     else livro.flipPrev();
   };
-  el('anterior').addEventListener('click', () => vira(-1));
-  el('proxima').addEventListener('click', () => vira(1));
+  anterior.addEventListener('click', () => vira(-1));
+  proxima.addEventListener('click', () => vira(1));
   trilho.addEventListener('input', () => livro.turnToPage(trilho.value - 1));
   addEventListener('keydown', (e) => {
     if (e.target.closest?.('input, textarea') || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (emUso() !== leitor) return;
     if (e.key === 'ArrowRight') vira(1);
     if (e.key === 'ArrowLeft') vira(-1);
     if (e.key === 'Escape') amplia(false);
   });
 
   // no iPhone não há tela cheia para páginas: o leitor ocupa a janela toda
-  const cheia = el('cheia');
   const amplia = (sim) => {
+    if (sim === leitor.classList.contains('ampliado')) return;
     leitor.classList.toggle('ampliado', sim);
     document.body.classList.toggle('parado', sim);
     cheia.setAttribute('aria-pressed', sim);
@@ -99,7 +121,7 @@ export function montaLivro(paginas) {
       await leitor.requestFullscreen();
     } catch {}
   });
-  document.addEventListener('fullscreenchange', () => amplia(!!document.fullscreenElement));
+  document.addEventListener('fullscreenchange', () => amplia(document.fullscreenElement === leitor));
 
-  new ResizeObserver(() => livro.update()).observe(el('livro'));
+  new ResizeObserver(() => livro.update()).observe(palco);
 }

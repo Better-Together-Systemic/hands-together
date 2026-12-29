@@ -28,6 +28,8 @@ const FECHADOS = [
   '/estilos/aulas.css',
   '/scripts/aulas/aula-1.js',
   '/assets/aulas/aula-1/01.webp',
+  '/scripts/aulas/aula-2.js',
+  '/assets/aulas/aula-2/01.webp',
 ];
 
 beforeEach(() => {

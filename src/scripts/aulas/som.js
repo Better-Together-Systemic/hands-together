@@ -1,24 +1,27 @@
 /* Som de página virando, criado na hora pelo navegador. A escolha de ligar ou desligar fica no aparelho. */
-import { el } from '../comum/util.js';
-
 const CHAVE = 'ht-aulas-som';
-const botao = el('som');
+const botoes = [];
 let ligado = true;
 let ctx;
 try {
   ligado = localStorage.getItem(CHAVE) !== '0';
 } catch {}
 
-const pinta = () => botao.setAttribute('aria-pressed', ligado);
-pinta();
-botao.addEventListener('click', () => {
-  ligado = !ligado;
+/* A escolha vale para todos os livros da página. */
+const pinta = () => botoes.forEach((b) => b.setAttribute('aria-pressed', ligado));
+
+export function ligaBotaoDeSom(botao) {
+  botoes.push(botao);
   pinta();
-  try {
-    localStorage.setItem(CHAVE, ligado ? '1' : '0');
-  } catch {}
-  if (ligado) tocaPagina();
-});
+  botao.addEventListener('click', () => {
+    ligado = !ligado;
+    pinta();
+    try {
+      localStorage.setItem(CHAVE, ligado ? '1' : '0');
+    } catch {}
+    if (ligado) tocaPagina();
+  });
+}
 
 const ruido = (segundos) => {
   const buffer = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * segundos), ctx.sampleRate);

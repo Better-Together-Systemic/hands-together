@@ -9,7 +9,7 @@ Página de vendas e produto digital, em um único projeto da Vercel.
 | `/materiais` | Botão do produto, botão do WhatsApp e código pessoal | Só para quem pagou |
 | `/produto` | O produto (mapa 2027) | Só para quem pagou |
 | `/aulas-entrar` | Login das aulas | Público |
-| `/aulas` | Aula 1: livro que folheia e caderno | Só e-mails de `AULAS_EMAILS` |
+| `/aulas` | Aula 1 (livro que folheia e caderno) e Aula 2 (livro que folheia) | Só e-mails de `AULAS_EMAILS` |
 
 ```
 src/                  o que vai ao ar
