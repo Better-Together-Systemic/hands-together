@@ -13,6 +13,7 @@ const FRASE = 'Eu mereço outras possibilidades!';
 /* medidas, em pixels de uma página com 1240 de largura */
 const W = 1240;
 const ALTURA_A4 = 1754;
+const ESCALA_PDF = 2; // cerca de 300 pontos por polegada
 const M = 60; // margem
 const G = 32; // espaço entre cartões
 const P = 32; // respiro interno
@@ -21,7 +22,7 @@ const LARGO = W - 2 * M;
 const LF = CW - 2 * P; // largura útil de um quadro
 const GF = 14; // espaço entre fotos
 const TOPO = 390; // fim do cabeçalho
-const RODAPE = 150;
+const RODAPE = 180;
 const LINHA = 43;
 const LINHA_FOLHA = 54;
 const RAIO = 24;
@@ -108,26 +109,65 @@ const desenhaCabecalho = (x) => {
   if (selo.naturalWidth) x.drawImage(selo, W - M - 300, 40, 300, 300);
 };
 
-/* o mesmo rodapé do site */
+const desenhaInstagram = (x, X, Y, lado) => {
+  const u = lado / 24;
+  x.strokeStyle = x.fillStyle = OURO;
+  x.lineWidth = 1.7 * u;
+  x.beginPath();
+  x.roundRect(X + 3 * u, Y + 3 * u, 18 * u, 18 * u, 5.2 * u);
+  x.stroke();
+  x.beginPath();
+  x.arc(X + 12 * u, Y + 12 * u, 4.2 * u, 0, 7);
+  x.stroke();
+  x.beginPath();
+  x.arc(X + 17 * u, Y + 7 * u, 1.2 * u, 0, 7);
+  x.fill();
+};
+
+const ASSINATURAS = [
+  {
+    nome: 'Eliane Simões Cruz',
+    marca: 'Indez Terapia©',
+    frase: ' · Nenhum graveto sozinho constrói um ninho.',
+    instagram: 'elianesimoescruz',
+    centro: M + 345,
+  },
+  {
+    nome: 'Liliana Pinheiro da Rosa',
+    marca: 'VIS Method©',
+    frase: ' · Vidas importam sim.',
+    instagram: 'lilipdarosa',
+    centro: W - M - 205,
+  },
+];
+
+/* O mesmo rodapé do site. Devolve as áreas dos links, para o PDF. */
 const desenhaRodape = (x, H) => {
+  const topo = H - RODAPE;
   x.fillStyle = '#fdf0cf';
-  x.fillRect(0, H - RODAPE, W, RODAPE);
-  for (const [nome, marca, frase, centro] of [
-    ['Eliane Simões Cruz', 'Indez Terapia©', ' · Nenhum graveto sozinho constrói um ninho.', M + 345],
-    ['Liliana Pinheiro da Rosa', 'VIS Method©', ' · Vidas importam sim.', W - M - 205],
-  ]) {
-    x.textAlign = 'center';
-    escreve(x, nome, centro, H - 84, '700 32px ' + SERIFA, VINHO);
-    x.textAlign = 'left';
+  x.fillRect(0, topo, W, RODAPE);
+  return ASSINATURAS.map(({ nome, marca, frase, instagram, centro }) => {
     const negrito = '800 23px ' + SEM_SERIFA;
     const normal = '500 23px ' + SEM_SERIFA;
-    x.font = negrito;
-    const larguraMarca = x.measureText(marca).width;
-    x.font = normal;
-    const esquerda = centro - (larguraMarca + x.measureText(frase).width) / 2;
-    escreve(x, marca, esquerda, H - 42, negrito, OURO);
-    escreve(x, frase, esquerda + larguraMarca, H - 42, normal, TINTA);
-  }
+    const largura = (texto, fonte) => {
+      x.font = fonte;
+      return x.measureText(texto).width;
+    };
+    escreve(x, nome, centro - largura(nome, '700 32px ' + SERIFA) / 2, topo + 62, '700 32px ' + SERIFA, VINHO);
+    const larguraMarca = largura(marca, negrito);
+    const esquerda = centro - (larguraMarca + largura(frase, normal)) / 2;
+    escreve(x, marca, esquerda, topo + 102, negrito, OURO);
+    escreve(x, frase, esquerda + larguraMarca, topo + 102, normal, TINTA);
+
+    const arroba = '@' + instagram;
+    const fonte = '700 22px ' + SEM_SERIFA;
+    const icone = 26;
+    const total = icone + 8 + largura(arroba, fonte);
+    const X = centro - total / 2;
+    desenhaInstagram(x, X, topo + 125, icone);
+    escreve(x, arroba, X + icone + 8, topo + 146, fonte, OURO);
+    return { url: 'https://www.instagram.com/' + instagram, x: X - 8, y: topo + 116, largura: total + 16, altura: 44 };
+  });
 };
 
 /* ---------- conteúdo em blocos: { altura, desenha(x, X, Y) } ---------- */
@@ -333,7 +373,7 @@ const desenhaPagina = (cv, { desenhos }, H, escala) => {
   desenhaFundo(x, H);
   desenhaCabecalho(x);
   for (const d of desenhos) d(x);
-  desenhaRodape(x, H);
+  return desenhaRodape(x, H);
 };
 
 /* textos: { id: string, livre: string }, fotos: { id: HTMLImageElement[] }, tracos: ver folha.js */
@@ -365,10 +405,11 @@ export async function preparaDocumento(textos, fotos, tracos) {
       const paginas = [];
       const cv = document.createElement('canvas');
       for (const p of monta(ALTURA_A4 - RODAPE - 36)) {
-        desenhaPagina(cv, p, ALTURA_A4, 2);
+        const links = desenhaPagina(cv, p, ALTURA_A4, ESCALA_PDF);
         const blob = await new Promise((ok) => cv.toBlob(ok, 'image/jpeg', 0.9));
         if (!blob) throw new Error('A página não pôde ser desenhada.');
-        paginas.push({ jpeg: new Uint8Array(await blob.arrayBuffer()), largura: cv.width, altura: cv.height });
+        const jpeg = new Uint8Array(await blob.arrayBuffer());
+        paginas.push({ jpeg, largura: cv.width, altura: cv.height, escala: ESCALA_PDF, links });
       }
       return montaPdf(paginas, 'De 2026 para 2027: ' + FRASE);
     },

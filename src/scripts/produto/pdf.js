@@ -4,7 +4,21 @@ const bytes = (texto) => new TextEncoder().encode(texto);
 const textoPdf = (t) =>
   `<FEFF${Array.from({ length: t.length }, (_, i) => t.charCodeAt(i).toString(16).padStart(4, '0')).join('')}>`;
 
-/* paginas: [{ jpeg: Uint8Array, largura, altura }] */
+/* links: áreas clicáveis, medidas em pixels da página antes de aplicar a escala da imagem */
+const anotacoes = (links, porPixel, alturaPagina) =>
+  links
+    .map(({ url, x, y, largura, altura }) => {
+      const area = [
+        x * porPixel,
+        alturaPagina - (y + altura) * porPixel,
+        (x + largura) * porPixel,
+        alturaPagina - y * porPixel,
+      ];
+      return `<< /Type /Annot /Subtype /Link /Rect [${area.map((v) => v.toFixed(2)).join(' ')}] /Border [0 0 0] /A << /S /URI /URI (${url}) >> >>`;
+    })
+    .join(' ');
+
+/* paginas: [{ jpeg: Uint8Array, largura, altura, escala, links }] */
 export function montaPdf(paginas, titulo) {
   const partes = [];
   const inicio = [];
@@ -35,12 +49,12 @@ export function montaPdf(paginas, titulo) {
     `<< /Type /Pages /Count ${paginas.length} /Kids [${paginas.map((_, i) => `${pagina(i)} 0 R`).join(' ')}] >>`,
   );
   objeto(3, `<< /Title ${textoPdf(titulo)} >>`);
-  paginas.forEach(({ jpeg, largura, altura }, i) => {
+  paginas.forEach(({ jpeg, largura, altura, escala, links }, i) => {
     const n = pagina(i);
     const conteudo = bytes(`q ${L} 0 0 ${A} 0 0 cm /Im Do Q`);
     objeto(
       n,
-      `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${L} ${A}] /Contents ${n + 1} 0 R /Resources << /XObject << /Im ${n + 2} 0 R >> >> >>`,
+      `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${L} ${A}] /Contents ${n + 1} 0 R /Annots [${anotacoes(links, (L * escala) / largura, A)}] /Resources << /XObject << /Im ${n + 2} 0 R >> >> >>`,
     );
     objeto(n + 1, `<< /Length ${conteudo.length} >>`, conteudo);
     objeto(

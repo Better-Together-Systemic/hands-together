@@ -983,3 +983,42 @@ h1 i b {
 footer .nota {
   margin-top: 18px;
 }
+
+/* Instagram no rodapé */
+.insta {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  color: var(--g);
+  font-size: clamp(16px, 1.5vw, 18px);
+  font-weight: 700;
+  text-decoration: none;
+}
+.insta:hover {
+  color: var(--v);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.insta svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+}
+.insta path {
+  stroke-width: 2.4;
+}
+@media (max-width: 400px) {
+  .insta {
+    gap: 5px;
+    font-size: 15px;
+  }
+  .insta svg {
+    width: 17px;
+    height: 17px;
+  }
+}
