@@ -900,104 +900,190 @@ textarea::placeholder {
   font-weight: 700;
 }
 
-/* folha livre */
+/* folha em branco */
 .folha {
   text-align: center;
-  padding-bottom: 20px;
-}
-.papel:has(#mao:not([hidden])) {
-  max-width: 660px;
 }
 .folha .lead {
   margin-inline: auto;
 }
+.mesa {
+  max-width: 980px;
+  margin: clamp(28px, 4vw, 44px) auto 0;
+  padding: clamp(10px, 2.4vw, 24px);
+  border-radius: 28px;
+  background: #f4efe5;
+}
+.barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 48px;
+  margin-bottom: clamp(10px, 2vw, 20px);
+}
 .modo {
-  display: inline-flex;
-  gap: 6px;
-  padding: 6px;
-  border-radius: 99px;
-  background: #fdf0cf;
-  margin-bottom: 22px;
+  display: flex;
+  padding: 3px;
+  border-radius: 13px;
+  background: rgba(92, 15, 36, 0.08);
+}
+.modo button,
+.fer button {
+  min-height: 44px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.1;
+  white-space: nowrap;
+  cursor: pointer;
 }
 .modo button {
-  min-height: 54px;
-  padding: 10px 26px;
-  border: 0;
-  border-radius: 99px;
-  background: none;
-  color: var(--v);
-  font-weight: 800;
-  font-size: 20px;
-  line-height: 1.15;
-  cursor: pointer;
+  padding: 8px 24px;
+  transition:
+    background 0.2s,
+    box-shadow 0.2s;
 }
 .modo button[aria-pressed="true"] {
   background: #fff;
-  box-shadow: 0 0 0 2px #e6bf66;
-}
-.papel {
-  max-width: 900px;
-  margin: auto;
-  background: #fff;
-  border-radius: 24px;
-  overflow: hidden;
   box-shadow:
-    0 0 0 2px #e6bf66,
-    0 14px 34px rgba(180, 125, 30, 0.2);
-  text-align: left;
-}
-.papel textarea {
-  min-height: 600px;
-  padding: 24px 32px;
-  font-size: 24px;
-  line-height: 48px;
-  background: repeating-linear-gradient(transparent 0 46px, #f3e2b8 46px 48px) 0 24px/100% 48px local #fff;
-}
-#tela {
-  display: block;
-  width: 100%;
-  height: auto;
-  touch-action: none;
-  cursor: crosshair;
-  background: repeating-linear-gradient(
-    transparent 0 calc(100% / 15 - 2px),
-    #f3e2b8 calc(100% / 15 - 2px) calc(100% / 15)
-  );
+    0 1px 2px rgba(46, 18, 25, 0.14),
+    0 3px 8px rgba(46, 18, 25, 0.08);
 }
 .fer {
   display: flex;
-  justify-content: center;
-  gap: 12px;
-  padding: 14px;
-  border-top: 2px solid #f3e2b8;
+  gap: 4px;
 }
 .fer button {
-  min-height: 52px;
-  padding: 8px 22px;
-  border: 2px solid var(--l);
-  border-radius: 99px;
-  background: #fff;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
   color: var(--v);
-  font-weight: 800;
-  font-size: 19px;
-  cursor: pointer;
+}
+.fer button:hover:enabled {
+  background: rgba(92, 15, 36, 0.06);
 }
 .fer button:disabled {
-  opacity: 0.45;
+  opacity: 0.35;
   cursor: default;
 }
+.fer svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* a mesma folha nos dois modos: proporção 1000 x 1296, igual a folha.js */
+.papel {
+  --pauta: #eadfcb;
+  --margem: rgba(176, 58, 87, 0.35);
+  container-type: inline-size;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #fff;
+  box-shadow:
+    0 0 0 1px rgba(46, 18, 25, 0.1),
+    0 2px 4px rgba(46, 18, 25, 0.05),
+    0 18px 40px -12px rgba(46, 18, 25, 0.18);
+}
+.papel:focus-within {
+  box-shadow:
+    0 0 0 2px var(--o),
+    0 18px 40px -12px rgba(46, 18, 25, 0.18);
+}
+.papel textarea,
+#tela {
+  display: block;
+  width: 100%;
+}
+.papel textarea {
+  --linha: 52px;
+  min-height: 129.6cqw;
+  padding: 72px 5cqw 40px calc(8.8cqw + 20px);
+  resize: none;
+  outline: 0;
+  color: var(--ink);
+  font-size: 25px;
+  line-height: var(--linha);
+  text-align: left;
+  /* margem, topo sem linhas e pauta */
+  background:
+    linear-gradient(var(--margem), var(--margem)) 8.8cqw 0/1.5px 100% no-repeat,
+    linear-gradient(#fff, #fff) 0 0/100% 64px no-repeat local,
+    repeating-linear-gradient(transparent 0 calc(var(--linha) - 1.5px), var(--pauta) 0 var(--linha)) 0 66px/100%
+      var(--linha) local,
+    #fff;
+}
+#tela {
+  height: auto;
+  aspect-ratio: 1000/1296;
+  touch-action: none;
+  cursor: crosshair;
+  background:
+    linear-gradient(var(--margem), var(--margem)) 8.8cqw 0/1.5px 100% no-repeat,
+    repeating-linear-gradient(transparent 0 calc(7.2cqw - 1.5px), var(--pauta) 0 7.2cqw);
+}
+.limite {
+  max-width: none;
+  margin: 16px 0 4px;
+  color: var(--soft);
+  font-size: 18px;
+}
 @media (max-width: 640px) {
-  .modo {
-    display: flex;
+  .mesa {
+    margin-inline: -10px;
+    border-radius: 22px;
   }
   .modo button {
-    flex: 1;
-    padding: 10px 8px;
-    font-size: 18px;
-    white-space: nowrap;
+    padding: 8px 12px;
+    font-size: 17px;
+  }
+  .fer button {
+    width: 44px;
+    padding: 0;
+    justify-content: center;
+  }
+  .fer span {
+    display: none;
   }
   .papel textarea {
-    min-height: 480px;
-    padding: 24px 20px;
+    --linha: 44px;
+    font-size: 21px;
+    padding-left: calc(8.8cqw + 12px);
   }
+}
+
+/* botões finais */
+.fim .btn {
+  min-height: 60px;
+  padding: 14px 34px;
+  border: 0;
+  background: var(--v);
+  color: #fff;
+  font-size: 20px;
+  font-weight: 700;
+  box-shadow: none;
+  transition: background 0.2s;
+}
+.fim .btn:hover {
+  transform: none;
+  background: #74172f;
+}
+.fim .btn.li {
+  background: rgba(92, 15, 36, 0.08);
+  color: var(--v);
+}
+.fim .btn.li:hover {
+  background: rgba(92, 15, 36, 0.14);
+}
+.fim .btn:disabled {
+  opacity: 0.6;
+  cursor: default;
 }

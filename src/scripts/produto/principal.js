@@ -1,9 +1,9 @@
 import { apagaTudo, carregaFotos, carregaTextos, salvaFotos, salvaTextos } from './armazenamento.js';
 import { CAMPOS, MAX_FOTOS } from './campos.js';
+import { preparaDocumento } from './documento.js';
 import { iniciaFolha } from './folha.js';
 import { iniciaFogos } from '../comum/fogos.js';
 import { abreImagem, ehFoto, proporcao, reduzFoto } from './fotos.js';
-import { desenhaImagem } from './imagem-final.js';
 import { iniciaMoeda } from '../comum/moeda.js';
 import { montaQuadros } from './quadros.js';
 import { el } from '../comum/util.js';
@@ -174,18 +174,40 @@ document.addEventListener('input', (e) => {
 });
 
 /* ---------- botões finais ---------- */
+let documento = null;
+
 el('ver').addEventListener('click', async () => {
   if (!IDS.some(preenchido) && !folha.preenchida()) {
     avisa('Escreva ou coloque uma foto. O seu 2027 aparece aqui.');
     el(IDS[0]).focus();
     return;
   }
-  el('img').src = await desenhaImagem(textos(), fotos, folha.tracos());
+  documento = await preparaDocumento(textos(), fotos, folha.tracos());
+  el('img').src = documento.imagem();
   el('pronto').hidden = false;
   el('ver').hidden = true;
   el('cp').textContent = 'Copiar o texto';
   el('tp').focus({ preventScroll: true });
   el('tp').scrollIntoView({ block: 'start' });
+});
+
+el('baixa').addEventListener('click', async () => {
+  const botao = el('baixa');
+  botao.disabled = true;
+  botao.textContent = 'Preparando…';
+  avisa('');
+  try {
+    const endereco = URL.createObjectURL(await documento.pdf());
+    const link = document.createElement('a');
+    link.href = endereco;
+    link.download = 'meu-2027.pdf';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(endereco), 60_000);
+  } catch {
+    avisa('Não foi possível criar o PDF neste aparelho. Você ainda pode salvar a imagem.');
+  }
+  botao.disabled = false;
+  botao.textContent = 'Fazer download';
 });
 
 el('ed').addEventListener('click', () => {
@@ -196,10 +218,10 @@ el('ed').addEventListener('click', () => {
 el('cp').addEventListener('click', async () => {
   const quadros = CAMPOS.map((c) => c.titulo + '\n' + (el(c.id).value.trim() || '-')).join('\n\n');
   const livre = el('livre').value.trim();
-  const folhaLivre = livre ? '\n\nEU QUERO OUTRAS POSSIBILIDADES!\n' + livre : '';
+  const folhaLivre = livre ? '\n\nEU MEREÇO OUTRAS POSSIBILIDADES!\n' + livre : '';
   try {
     await navigator.clipboard.writeText(
-      'De 2026 para 2027\nEu quero outras possibilidades!\n\n' + quadros + folhaLivre,
+      'De 2026 para 2027\nEu mereço outras possibilidades!\n\n' + quadros + folhaLivre,
     );
     el('cp').textContent = 'Copiado!';
   } catch {
@@ -219,6 +241,7 @@ el('ap').addEventListener('click', async () => {
     el('a-' + id).textContent = '';
   }
   folha.esvazia();
+  documento = null;
   el('img').removeAttribute('src');
   pinta();
   voltaAEditar();

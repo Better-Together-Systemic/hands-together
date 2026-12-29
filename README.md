@@ -18,7 +18,7 @@ src/                  o que vai ao ar
   scripts/comum/      moeda e fogos, usados no convite e no produto
   scripts/convite/
   scripts/materiais/  botão de copiar o código
-  scripts/produto/    só entregue a quem pagou
+  scripts/produto/    só entregue a quem pagou (documento.js desenha a imagem e o PDF)
   assets/             fontes e imagens (públicas)
 api/                  serviços, cada um publicado como função independente
   confirmar.js        recebe a pessoa do Stripe e confere o pagamento

@@ -10,20 +10,23 @@
 <script type="module" src="/scripts/produto/principal.js"></script>
 </head>
 <body>
-<section class="fundo"><canvas id="fogos" aria-hidden="true"></canvas><div class="w"><header class="abre"><h1 aria-label="De 2026 para 2027">De 2026 <span class="nb">para 202<i><b>6</b><b>7</b></i></span></h1><p class="sub">Eu quero outras possibilidades!</p><p class="lead">Esta página é sua.<br>Escreva o que você quer para 2027.<br>Se quiser, coloque as suas fotos.</p></header>
+<section class="fundo"><canvas id="fogos" aria-hidden="true"></canvas><div class="w"><header class="abre"><h1 aria-label="De 2026 para 2027">De 2026 <span class="nb">para 202<i><b>6</b><b>7</b></i></span></h1><p class="sub">Eu mereço outras possibilidades!</p><p class="lead">Esta página é sua.<br>Escreva o que você quer para 2027.<br>Se quiser, coloque as suas fotos.</p></header>
 <div class="mapa" id="mapa"><div class="meio"><div class="anel palco"><img id="selo" hidden alt="" src="/assets/imagens/moeda-2027.webp"><div class="halo"></div><button class="moeda" id="moeda" type="button" aria-label="Moeda Hands Together 2027 girando. Toque para acender os fogos."><span class="gira" id="gira"></span></button><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M3 45A47 47 0 0 1 45 3"/><path d="M55 3A47 47 0 0 1 97 45"/><path d="M3 55A47 47 0 0 0 45 97"/><path d="M55 97A47 47 0 0 0 97 55"/></svg></div><p id="conta" role="status"></p></div></div>
 </div></section>
 
-<section class="folha"><div class="w"><h2>Eu quero outras possibilidades!</h2><p class="lead">Esta folha em branco é para o dia do nosso encontro.<br>Escreva do seu jeito.</p>
-<div class="modo" role="group" aria-label="Como você quer escrever"><button type="button" id="m-dig" aria-pressed="true">Digitar</button><button type="button" id="m-mao" aria-pressed="false">Escrever à mão</button></div>
-<div class="papel"><textarea id="livre" aria-label="Eu quero outras possibilidades: folha em branco" placeholder="Eu quero…"></textarea>
-<div id="mao" hidden><canvas id="tela" width="1000" height="1200" role="img" aria-label="Folha para escrever com o dedo, a caneta ou o mouse"></canvas><div class="fer"><button type="button" id="desfaz">Desfazer</button><button type="button" id="limpa">Limpar</button></div></div></div></div></section>
+<section class="folha"><div class="w"><h2>Eu mereço outras possibilidades!</h2><p class="lead">Esta folha em branco é para o dia do nosso encontro.<br>Escreva do seu jeito.</p>
+<div class="mesa">
+<div class="barra"><div class="modo" role="group" aria-label="Como você quer escrever"><button type="button" id="m-dig" aria-pressed="true">Digitar</button><button type="button" id="m-mao" aria-pressed="false">Escrever à mão</button></div>
+<div class="fer" id="fer" hidden><button type="button" id="desfaz" aria-label="Desfazer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5 4 9l4 4"/><path d="M4 9h10a5.5 5.5 0 0 1 0 11h-3"/></svg><span>Desfazer</span></button><button type="button" id="limpa" aria-label="Limpar a folha"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13"/></svg><span>Limpar</span></button></div></div>
+<div class="papel"><textarea id="livre" aria-label="Eu mereço outras possibilidades: folha em branco" placeholder="Eu mereço…"></textarea><canvas id="tela" width="2000" height="2592" hidden role="img" aria-label="Folha para escrever com o dedo, a caneta ou o mouse"></canvas></div>
+<p class="limite" id="limite" hidden>Esta é a folha inteira. Tudo o que você escrever dentro dela aparece no seu 2027.</p>
+</div></div></section>
 
 <section class="fim"><div class="w"><button class="btn" id="ver" type="button">Ver o meu 2027</button>
 <p id="aviso" role="status"></p>
-<div id="pronto" hidden><h2 id="tp" tabindex="-1">Este é o seu 2027!</h2><p class="dica">Guarde com você. No celular, segure o dedo na imagem e salve. No computador, clique com o botão direito.</p>
+<div id="pronto" hidden><h2 id="tp" tabindex="-1">Este é o seu 2027!</h2><p class="dica">Faça o download e guarde com você.</p>
 <img id="img" alt="O seu 2027, com tudo o que você escreveu">
-<div class="bs"><button class="btn" id="cp" type="button">Copiar o texto</button><button class="btn li" id="ed" type="button">Continuar escrevendo</button></div></div>
+<div class="bs"><button class="btn" id="baixa" type="button">Fazer download</button><button class="btn li" id="cp" type="button">Copiar o texto</button><button class="btn li" id="ed" type="button">Continuar escrevendo</button></div></div>
 </div></section>
 <section class="priv"><div class="w"><h2>O que é seu fica com você.</h2><p class="lead">Estas informações são exclusivamente suas.</p>
 <div class="tres"><div><h3>Só seu.</h3><p>Ninguém recebe o que você escreve aqui.<br>Ninguém vê.</p></div><div><h3>No seu celular.</h3><p>Salvou? Permanece com você,<br>no seu aparelho.</p></div><div><h3>Você decide.</h3><p>Não salvou?<br>Você pode excluir essas informações.</p></div></div>
