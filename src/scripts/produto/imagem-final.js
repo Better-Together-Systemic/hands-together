@@ -1,5 +1,6 @@
 /* Desenha o mapa preenchido em uma imagem; a altura cresce com o conteúdo. */
 import { CAMPOS } from './campos.js';
+import { desenhaTracos, LARGURA } from './folha.js';
 import { proporcao } from './fotos.js';
 import { el } from '../comum/util.js';
 
@@ -34,8 +35,8 @@ const degrade = (g, paradas) => {
   return g;
 };
 
-/* textos: { id: string }, fotos: { id: HTMLImageElement[] } */
-export async function desenhaImagem(textos, fotos) {
+/* textos: { id: string, livre: string }, fotos: { id: HTMLImageElement[] }, tracos: ver folha.js */
+export async function desenhaImagem(textos, fotos, tracos) {
   const selo = el('selo');
   try {
     await Promise.all(
@@ -76,7 +77,27 @@ export async function desenhaImagem(textos, fotos) {
   const corpo = (i) => altTexto(i) + altFotos(C[i].fotos) + (altTexto(i) && C[i].fotos.length ? 20 : 0) + 66;
   const alt = (j) => topo(j) + Math.max(250, corpo(j), corpo(j + 1));
   const y0 = 390;
-  const H = y0 + alt(0) + G + alt(2) + 176;
+
+  /* folha em branco: só aparece se tiver conteúdo; o desenho é cortado na altura usada */
+  const LL = W - 2 * M - 2 * P;
+  const escala = LL / LARGURA;
+  x.font = fonteTexto;
+  const livre = textos.livre.trim();
+  const linhasLivre = livre ? quebraLinhas(x, livre, LL) : [];
+  let menorY = Infinity;
+  let maiorY = -Infinity;
+  for (const t of tracos) {
+    for (let i = 1; i < t.length; i += 2) {
+      menorY = Math.min(menorY, t[i]);
+      maiorY = Math.max(maiorY, t[i]);
+    }
+  }
+  menorY -= 12;
+  const altTracos = tracos.length ? (maiorY - menorY + 12) * escala : 0;
+  const altLivre = linhasLivre.length * 43 + (linhasLivre.length && altTracos ? 20 : 0);
+  const altFolha = altLivre || altTracos ? 112 + altLivre + altTracos + 40 : 0;
+  const yFolha = y0 + alt(0) + G + alt(2) + G;
+  const H = yFolha - G + (altFolha ? altFolha + G : 0) + 176;
 
   cv.width = W;
   cv.height = H;
@@ -152,6 +173,24 @@ export async function desenhaImagem(textos, fotos) {
       x.restore();
     });
   });
+
+  /* folha em branco */
+  if (altFolha) {
+    x.fillStyle = '#fff';
+    x.strokeStyle = '#e3cf9f';
+    x.lineWidth = 3;
+    x.beginPath();
+    x.roundRect(M, yFolha, W - 2 * M, altFolha, 24);
+    x.fill();
+    x.stroke();
+    x.fillStyle = '#5c0f24';
+    x.font = '700 40px ' + S;
+    x.fillText('Eu quero outras possibilidades!', M + P, yFolha + 66);
+    x.fillStyle = '#2e1219';
+    x.font = fonteTexto;
+    linhasLivre.forEach((l, k) => x.fillText(l, M + P, yFolha + 126 + k * 43));
+    if (altTracos) desenhaTracos(x, tracos, escala, M + P, yFolha + 100 + altLivre - menorY * escala);
+  }
 
   /* assinaturas */
   x.textAlign = 'center';

@@ -1,5 +1,6 @@
 import { apagaTudo, carregaFotos, carregaTextos, salvaFotos, salvaTextos } from './armazenamento.js';
 import { CAMPOS, MAX_FOTOS } from './campos.js';
+import { iniciaFolha } from './folha.js';
 import { iniciaFogos } from '../comum/fogos.js';
 import { abreImagem, ehFoto, proporcao, reduzFoto } from './fotos.js';
 import { desenhaImagem } from './imagem-final.js';
@@ -8,15 +9,19 @@ import { montaQuadros } from './quadros.js';
 import { el } from '../comum/util.js';
 
 const IDS = CAMPOS.map((c) => c.id);
+const IDS_TEXTO = [...IDS, 'livre']; // os quadros e a folha em branco
 const fotos = Object.fromEntries(IDS.map((id) => [id, []]));
 
 montaQuadros();
 const moeda = iniciaMoeda({ imagem: el('selo').src, espaco: 1.2 });
 const { festa } = iniciaFogos({ alcance: 0.85, moeda });
 
-const textos = () => Object.fromEntries(IDS.map((id) => [id, el(id).value]));
+const textos = () => Object.fromEntries(IDS_TEXTO.map((id) => [id, el(id).value]));
 const preenchido = (id) => !!el(id).value.trim() || fotos[id].length > 0;
 const avisa = (texto) => (el('aviso').textContent = texto);
+
+const textosSalvos = carregaTextos();
+for (const id of IDS_TEXTO) if (typeof textosSalvos[id] === 'string') el(id).value = textosSalvos[id];
 
 /* ---------- estado da página ---------- */
 const arcos = document.querySelectorAll('.anel path');
@@ -54,6 +59,13 @@ const mudou = () => {
   voltaAEditar();
   pedeExclusao(false);
 };
+
+/* ---------- folha em branco ---------- */
+const folha = iniciaFolha({
+  aoMudar: mudou,
+  aoFalhar: () => avisa('Este navegador não guarda a folha. Salve a sua imagem antes de sair.'),
+});
+pinta();
 
 /* ---------- fotos ---------- */
 const guardaFotos = async () => {
@@ -156,19 +168,19 @@ for (const id of IDS) {
 
 /* ---------- textos ---------- */
 document.addEventListener('input', (e) => {
-  if (!IDS.includes(e.target.id)) return;
+  if (!IDS_TEXTO.includes(e.target.id)) return;
   mudou();
   if (!salvaTextos(textos())) avisa('Este navegador não guarda o texto. Salve a sua imagem antes de sair.');
 });
 
 /* ---------- botões finais ---------- */
 el('ver').addEventListener('click', async () => {
-  if (!IDS.some(preenchido)) {
+  if (!IDS.some(preenchido) && !folha.preenchida()) {
     avisa('Escreva ou coloque uma foto. O seu 2027 aparece aqui.');
     el(IDS[0]).focus();
     return;
   }
-  el('img').src = await desenhaImagem(textos(), fotos);
+  el('img').src = await desenhaImagem(textos(), fotos, folha.tracos());
   el('pronto').hidden = false;
   el('ver').hidden = true;
   el('cp').textContent = 'Copiar o texto';
@@ -183,8 +195,12 @@ el('ed').addEventListener('click', () => {
 
 el('cp').addEventListener('click', async () => {
   const quadros = CAMPOS.map((c) => c.titulo + '\n' + (el(c.id).value.trim() || '-')).join('\n\n');
+  const livre = el('livre').value.trim();
+  const folhaLivre = livre ? '\n\nEU QUERO OUTRAS POSSIBILIDADES!\n' + livre : '';
   try {
-    await navigator.clipboard.writeText('De 2026 para 2027\nEu quero outras possibilidades!\n\n' + quadros);
+    await navigator.clipboard.writeText(
+      'De 2026 para 2027\nEu quero outras possibilidades!\n\n' + quadros + folhaLivre,
+    );
     el('cp').textContent = 'Copiado!';
   } catch {
     el('cp').textContent = 'A cópia falhou. Salve a imagem.';
@@ -202,6 +218,7 @@ el('ap').addEventListener('click', async () => {
     mostraFotos(id);
     el('a-' + id).textContent = '';
   }
+  folha.esvazia();
   el('img').removeAttribute('src');
   pinta();
   voltaAEditar();
@@ -213,11 +230,7 @@ el('ap').addEventListener('click', async () => {
   );
 });
 
-/* ---------- recupera o que estava salvo ---------- */
-const textosSalvos = carregaTextos();
-for (const id of IDS) if (typeof textosSalvos[id] === 'string') el(id).value = textosSalvos[id];
-pinta();
-
+/* ---------- recupera as fotos salvas ---------- */
 const fotosSalvas = await carregaFotos();
 for (const id of IDS) {
   for (const src of fotosSalvas[id] ?? []) {

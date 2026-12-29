@@ -51,6 +51,10 @@ npm test
 3. Em **Environment Variables**, cadastre `SEGREDO_SESSAO` e `STRIPE_CHAVE`. Sem elas, só o convite funciona.
 4. Depois de mudar uma variável, faça um novo deploy.
 
+## Receber uma versão nova de uma página
+
+Não substitua o HTML por um arquivo com `<style>` e `<script>` embutidos: a política de segurança bloqueia os dois e a página abre sem layout. Leve as mudanças para `src/estilos/` e `src/scripts/`.
+
 ## Ligar o Stripe
 
 1. **Chave:** no Stripe, crie uma chave restrita com permissão só de **leitura** em Checkout Sessions, Payment Links, Payment Intents e Charges. Cadastre na Vercel como `STRIPE_CHAVE`. Nunca a coloque em arquivos do projeto.

@@ -899,3 +899,105 @@ textarea::placeholder {
   margin: 0;
   font-weight: 700;
 }
+
+/* folha livre */
+.folha {
+  text-align: center;
+  padding-bottom: 20px;
+}
+.papel:has(#mao:not([hidden])) {
+  max-width: 660px;
+}
+.folha .lead {
+  margin-inline: auto;
+}
+.modo {
+  display: inline-flex;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 99px;
+  background: #fdf0cf;
+  margin-bottom: 22px;
+}
+.modo button {
+  min-height: 54px;
+  padding: 10px 26px;
+  border: 0;
+  border-radius: 99px;
+  background: none;
+  color: var(--v);
+  font-weight: 800;
+  font-size: 20px;
+  line-height: 1.15;
+  cursor: pointer;
+}
+.modo button[aria-pressed="true"] {
+  background: #fff;
+  box-shadow: 0 0 0 2px #e6bf66;
+}
+.papel {
+  max-width: 900px;
+  margin: auto;
+  background: #fff;
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow:
+    0 0 0 2px #e6bf66,
+    0 14px 34px rgba(180, 125, 30, 0.2);
+  text-align: left;
+}
+.papel textarea {
+  min-height: 600px;
+  padding: 24px 32px;
+  font-size: 24px;
+  line-height: 48px;
+  background: repeating-linear-gradient(transparent 0 46px, #f3e2b8 46px 48px) 0 24px/100% 48px local #fff;
+}
+#tela {
+  display: block;
+  width: 100%;
+  height: auto;
+  touch-action: none;
+  cursor: crosshair;
+  background: repeating-linear-gradient(
+    transparent 0 calc(100% / 15 - 2px),
+    #f3e2b8 calc(100% / 15 - 2px) calc(100% / 15)
+  );
+}
+.fer {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  padding: 14px;
+  border-top: 2px solid #f3e2b8;
+}
+.fer button {
+  min-height: 52px;
+  padding: 8px 22px;
+  border: 2px solid var(--l);
+  border-radius: 99px;
+  background: #fff;
+  color: var(--v);
+  font-weight: 800;
+  font-size: 19px;
+  cursor: pointer;
+}
+.fer button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+@media (max-width: 640px) {
+  .modo {
+    display: flex;
+  }
+  .modo button {
+    flex: 1;
+    padding: 10px 8px;
+    font-size: 18px;
+    white-space: nowrap;
+  }
+  .papel textarea {
+    min-height: 480px;
+    padding: 24px 20px;
+  }
+}

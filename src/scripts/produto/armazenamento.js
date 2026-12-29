@@ -1,5 +1,6 @@
 /* Tudo fica só no aparelho da pessoa: textos no localStorage, fotos no IndexedDB. Nada é enviado. */
 const CHAVE = 'mapa-2027';
+const CHAVE_TRACOS = CHAVE + '-mao';
 
 export function salvaTextos(textos) {
   try {
@@ -15,6 +16,25 @@ export function carregaTextos() {
     return JSON.parse(localStorage.getItem(CHAVE)) ?? {};
   } catch {
     return {};
+  }
+}
+
+export function salvaTracos(tracos) {
+  try {
+    if (tracos.length) localStorage.setItem(CHAVE_TRACOS, JSON.stringify(tracos));
+    else localStorage.removeItem(CHAVE_TRACOS);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function carregaTracos() {
+  try {
+    const salvos = JSON.parse(localStorage.getItem(CHAVE_TRACOS)) ?? [];
+    return salvos.filter((t) => Array.isArray(t) && t.length >= 2 && t.every(Number.isFinite));
+  } catch {
+    return [];
   }
 }
 
@@ -60,11 +80,12 @@ export async function carregaFotos() {
   }
 }
 
-/* Devolve true só se textos e fotos foram mesmo apagados. */
+/* Devolve true só se textos, traços e fotos foram mesmo apagados. */
 export async function apagaTudo() {
   let textos = true;
   try {
     localStorage.removeItem(CHAVE);
+    localStorage.removeItem(CHAVE_TRACOS);
   } catch {
     textos = false;
   }
