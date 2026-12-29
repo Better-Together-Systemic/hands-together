@@ -48,7 +48,7 @@
       ]
     },
     {
-      "source": "/(produto|materiais|entrar|estilos/produto.css|scripts/produto/.*)",
+      "source": "/(produto|materiais|entrar|aulas|aulas-entrar|estilos/(?:produto|aulas).css|scripts/(?:produto|aulas)/.*|assets/aulas/.*)",
       "headers": [
         {
           "key": "X-Robots-Tag",

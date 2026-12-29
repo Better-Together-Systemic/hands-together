@@ -8,6 +8,8 @@ Página de vendas e produto digital, em um único projeto da Vercel.
 | `/entrar` | Entrada com código | Público |
 | `/materiais` | Botão do produto, botão do WhatsApp e código pessoal | Só para quem pagou |
 | `/produto` | O produto (mapa 2027) | Só para quem pagou |
+| `/aulas-entrar` | Login das aulas | Público |
+| `/aulas` | Aula 1: livro que folheia e caderno | Só e-mails de `AULAS_EMAILS` |
 
 ```
 src/                  o que vai ao ar
@@ -18,11 +20,15 @@ src/                  o que vai ao ar
   scripts/comum/      moeda e fogos, usados no convite e no produto
   scripts/convite/
   scripts/materiais/  botão de copiar o código
+  scripts/aulas/      livro (livro.js, page-flip.js, som.js), textos das páginas e caderno
   scripts/produto/    só entregue a quem pagou (documento.js desenha a imagem e o PDF)
-  assets/             fontes e imagens (públicas)
+  assets/fontes, assets/imagens   públicas
+  assets/aulas/       páginas das aulas, só com login
 api/                  serviços, cada um publicado como função independente
   confirmar.js        recebe a pessoa do Stripe e confere o pagamento
   entrar.js           confere o código
+  aulas-entrar.js     confere e-mail e senha das aulas
+  aulas-sair.js       encerra a sessão das aulas
   materiais.js        página Materiais
 lib/                  regras de acesso, consulta ao Stripe e modelo de página
 middleware.js         barra quem não pagou, antes de entregar qualquer arquivo
@@ -31,7 +37,7 @@ docs/seguranca.md     o que está protegido e os limites
 scripts/              servidor local e gerador de códigos
 ```
 
-Imagens em `src/assets/` são públicas. Não coloque ali nada que faça parte do produto.
+`src/assets/fontes` e `src/assets/imagens` são públicas. Não coloque ali nada que faça parte do produto ou das aulas. Todo arquivo das aulas precisa ter `aulas` no endereço: é assim que o `middleware.js` o protege.
 
 ## Rodar no computador
 
@@ -49,7 +55,8 @@ npm test
 1. O repositório do GitHub deve ser **privado**: ele contém o produto e o link do grupo.
 2. No projeto da Vercel, deixe **Root Directory vazio**. O resto já está em `vercel.json`.
 3. Em **Environment Variables**, cadastre `SEGREDO_SESSAO` e `STRIPE_CHAVE`. Sem elas, só o convite funciona.
-4. Depois de mudar uma variável, faça um novo deploy.
+4. Para as aulas, cadastre `AULAS_EMAILS` (separados por vírgula) e `AULAS_SENHA` (a mesma para todos). Nunca escreva esses valores em arquivos do projeto.
+5. Depois de mudar uma variável, faça um novo deploy.
 
 ## Receber uma versão nova de uma página
 
@@ -71,6 +78,7 @@ Se faltar permissão na chave, quem pagou verá "A confirmação está fora do a
 ## Tarefas comuns
 
 - **Trocar o link de pagamento:** mude em `src/index.html` (`id="pagar"`) e em `lib/stripe.js` (`LINK_PADRAO`). Os dois precisam ser iguais.
+- **Dar ou tirar acesso às aulas, ou trocar a senha:** mude `AULAS_EMAILS` ou `AULAS_SENHA` na Vercel e faça um novo deploy. Trocar a senha desconecta todos.
 - **Trocar o link do grupo:** `GRUPO` em `api/materiais.js`.
 - **Dar acesso a um convidado:** gere um código com `npm run codigo` e acrescente em `CODIGOS_ACESSO`. Vale também para cupom de 100%, que não conta como pagamento.
 - **Cancelar um acesso (reembolso, por exemplo):** coloque o código da pessoa ou o número da compra (`cs_...`) em `CODIGOS_BLOQUEADOS`.

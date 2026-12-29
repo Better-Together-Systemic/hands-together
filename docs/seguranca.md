@@ -21,7 +21,14 @@
 
 Sem sessão, a página Materiais, o link do grupo e o produto não são entregues.
 
+## Aulas
+
+O login das aulas é separado: quem comprou o produto não entra nas aulas, e quem entra nas aulas não abre o produto. E-mails e senha ficam só nas variáveis da Vercel. O cookie, válido por 30 dias, leva a validade e uma assinatura, sem e-mail nem senha. Tirar um e-mail da lista ou trocar a senha derruba a sessão.
+
 ## Limites conhecidos
+
+- O login das aulas também não limita tentativas, e uma senha é mais fácil de adivinhar que um código. Crie no Firewall da Vercel um limite para `/api/aulas-entrar`.
+- As respostas do caderno ficam só no navegador da pessoa, sem criptografia. Quem usar o mesmo navegador vê as mesmas respostas, mesmo com outro e-mail.
 
 - O código pessoal, o link de retorno do Stripe e o link do grupo podem ser repassados. Dá para bloquear um código; no WhatsApp, redefina o link ou ative a aprovação de participantes.
 - Reembolso feito depois da entrada não corta o acesso sozinho: use `CODIGOS_BLOQUEADOS`.
